@@ -1,1 +1,80 @@
+name: Build Unsigned iOS IPA
 
+on:
+  push:
+    branches: [ "main" ]
+  workflow_dispatch:
+
+jobs:
+  build-ipa:
+    runs-on: macos-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Select Xcode version
+        run: |
+          sudo xcode-select -s /Applications/Xcode.app/Contents/Developer
+          xcodebuild -version
+
+      - name: Build unsigned AutoCallHelper.app
+        run: |
+          set -euo pipefail
+
+          SCHEME=$(xcodebuild -list -json -project AutoCallHelper.xcodeproj | python3 -c '
+import sys, json
+data = json.load(sys.stdin)
+schemes = data.get("project", {}).get("schemes", [])
+print(schemes[0] if schemes else "")
+')
+
+          if [ -z "$SCHEME" ]; then
+            echo "Không tìm thấy scheme nào trong AutoCallHelper.xcodeproj."
+            exit 1
+          fi
+
+          echo "Building AutoCallHelper.xcodeproj với scheme: $SCHEME"
+
+          xcodebuild \
+            -project AutoCallHelper.xcodeproj \
+            -scheme "$SCHEME" \
+            -configuration Release \
+            -sdk iphoneos \
+            -derivedDataPath "$RUNNER_TEMP/DerivedData" \
+            CODE_SIGN_IDENTITY="" \
+            CODE_SIGNING_REQUIRED=NO \
+            CODE_SIGNING_ALLOWED=NO \
+            build
+
+      - name: Package .app into unsigned .ipa
+        run: |
+          set -euo pipefail
+
+          APP_PATH=$(find "$RUNNER_TEMP/DerivedData/Build/Products/Release-iphoneos" -maxdepth 1 -name "*.app" | head -n 1 || true)
+
+          if [ -z "$APP_PATH" ]; then
+            echo "Không tìm thấy file .app sau khi build."
+            exit 1
+          fi
+
+          rm -rf "$RUNNER_TEMP/ipa_build"
+          mkdir -p "$RUNNER_TEMP/ipa_build/Payload"
+          cp -R "$APP_PATH" "$RUNNER_TEMP/ipa_build/Payload/"
+
+          IPA_OUTPUT="$RUNNER_TEMP/ipa_build/AutoCallHelper-unsigned.ipa"
+          (
+            cd "$RUNNER_TEMP/ipa_build"
+            zip -qry "$IPA_OUTPUT" Payload
+          )
+
+          echo "IPA_FILE=$IPA_OUTPUT" >> "$GITHUB_ENV"
+          ls -lh "$IPA_OUTPUT"
+
+      - name: Upload unsigned .ipa to Artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: AutoCallHelper-unsigned-ipa
+          path: ${{ env.IPA_FILE }}
+          if-no-files-found: error
+          
