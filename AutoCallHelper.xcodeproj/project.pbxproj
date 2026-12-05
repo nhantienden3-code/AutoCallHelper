@@ -1,70 +1,109 @@
-name: Build Unsigned iOS IPA
+// !$*UTF8*$!
+{
+	archiveVersion = 1;
+	classes = {};
+	objectVersion = 56;
+	objects = {
 
-on:
-  push:
-    branches: [ "main" ]
-  workflow_dispatch:
+/* Begin PBXBuildFile section */
+		A10000000000000000000001 /* AutoCallHelperApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = B10000000000000000000001 /* AutoCallHelperApp.swift */; };
+		A10000000000000000000002 /* ContentView.swift in Sources */ = {isa = PBXBuildFile; fileRef = B10000000000000000000002 /* ContentView.swift */; };
+/* End PBXBuildFile section */
 
-jobs:
-  build-ipa:
-    runs-on: macos-latest
+/* Begin PBXFileReference section */
+		B10000000000000000000001 /* AutoCallHelperApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AutoCallHelperApp.swift; sourceTree = "<group>"; };
+		B10000000000000000000002 /* ContentView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ContentView.swift; sourceTree = "<group>"; };
+		B10000000000000000000003 /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = Info.plist; sourceTree = "<group>"; };
+		B10000000000000000000004 /* AutoCallHelper.app */ = {isa = BUILT_PRODUCTS_DIR; explicitFileType = wrapper.application; includeInIndex = 0; path = AutoCallHelper.app; sourceTree = BUILT_PRODUCTS_DIR; };
+/* End PBXFileReference section */
 
-    steps:
-      - name: Checkout repository
-        uses: actions/checkout@v4
+/* Begin PBXFrameworksBuildPhase section */
+		C10000000000000000000001 /* Frameworks */ = {isa = PBXFrameworksBuildPhase; buildActionMask = 2147483647; files = (); runOnlyForDeploymentPostprocessing = 0; };
+/* End PBXFrameworksBuildPhase section */
 
-      - name: Build unsigned AutoCallHelper.app
-        run: |
-          set -euo pipefail
+/* Begin PBXGroup section */
+		D10000000000000000000001 = {
+			isa = PBXGroup;
+			children = (
+				D10000000000000000000002 /* AutoCallHelper */,
+				B10000000000000000000004 /* AutoCallHelper.app */,
+			);
+			sourceTree = "<group>";
+		};
+		D10000000000000000000002 /* AutoCallHelper */ = {
+			isa = PBXGroup;
+			path = AutoCallHelper;
+			sourceTree = "<group>";
+			children = (
+				B10000000000000000000001 /* AutoCallHelperApp.swift */,
+				B10000000000000000000002 /* ContentView.swift */,
+				B10000000000000000000003 /* Info.plist */,
+			);
+		};
+/* End PBXGroup section */
 
-          SCHEME=$(xcodebuild -list -json -project AutoCallHelper.xcodeproj | python3 -c '
-import sys, json
-data = json.load(sys.stdin)
-schemes = data.get("project", {}).get("schemes", [])
-print(schemes[0] if schemes else "")
-')
+/* Begin PBXNativeTarget section */
+		E10000000000000000000001 /* AutoCallHelper */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = F10000000000000000000002 /* Build configuration list for PBXNativeTarget "AutoCallHelper" */;
+			buildPhases = (
+				C10000000000000000000001 /* Frameworks */,
+				C10000000000000000000002 /* Sources */,
+			);
+			buildRules = ();
+			dependencies = ();
+			name = AutoCallHelper;
+			productName = AutoCallHelper;
+			productReference = B10000000000000000000004 /* AutoCallHelper.app */;
+			productType = "com.apple.product-type.application";
+		};
+/* End PBXNativeTarget section */
 
-          if [ -z "$SCHEME" ]; then
-            echo "Không tìm thấy scheme trong AutoCallHelper.xcodeproj."
-            exit 1
-          fi
+/* Begin PBXProject section */
+		E10000000000000000000002 /* Project object */ = {
+			isa = PBXProject;
+			attributes = {
+				LastUpgradeCheck = 1600;
+				TargetAttributes = {
+					E10000000000000000000001 = { CreatedOnToolsVersion = 16.0; };
+				};
+			};
+			buildConfigurationList = F10000000000000000000001 /* Build configuration list for PBXProject "AutoCallHelper" */;
+			compatibilityVersion = "Xcode 14.0";
+			developmentRegion = en;
+			hasScannedForEncodings = 0;
+			knownRegions = (en, Base,);
+			mainGroup = D10000000000000000000001;
+			productRefGroup = D10000000000000000000001;
+			projectDirPath = "";
+			projectRoot = "";
+			targets = (E10000000000000000000001 /* AutoCallHelper */,);
+		};
+/* End PBXProject section */
 
-          xcodebuild \
-            -project AutoCallHelper.xcodeproj \
-            -scheme "$SCHEME" \
-            -configuration Release \
-            -sdk iphoneos \
-            -derivedDataPath "$RUNNER_TEMP/DerivedData" \
-            CODE_SIGN_IDENTITY="" \
-            CODE_SIGNING_REQUIRED=NO \
-            CODE_SIGNING_ALLOWED=NO \
-            build
+/* Begin PBXSourcesBuildPhase section */
+		C10000000000000000000002 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				A10000000000000000000001 /* AutoCallHelperApp.swift in Sources */,
+				A10000000000000000000002 /* ContentView.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXSourcesBuildPhase section */
 
-      - name: Package .app into unsigned .ipa
-        run: |
-          set -euo pipefail
+/* Begin XCBuildConfiguration section */
+		G10000000000000000000001 /* Debug project */ = {isa = XCBuildConfiguration; buildSettings = {ALWAYS_SEARCH_USER_PATHS = NO; CLANG_ENABLE_MODULES = YES; IPHONEOS_DEPLOYMENT_TARGET = 16.0; SDKROOT = iphoneos; SWIFT_VERSION = 5.0; }; name = Debug; };
+		G10000000000000000000002 /* Release project */ = {isa = XCBuildConfiguration; buildSettings = {ALWAYS_SEARCH_USER_PATHS = NO; CLANG_ENABLE_MODULES = YES; IPHONEOS_DEPLOYMENT_TARGET = 16.0; SDKROOT = iphoneos; SWIFT_VERSION = 5.0; }; name = Release; };
+		G10000000000000000000003 /* Debug target */ = {isa = XCBuildConfiguration; buildSettings = {CODE_SIGN_STYLE = Automatic; GENERATE_INFOPLIST_FILE = NO; INFOPLIST_FILE = AutoCallHelper/Info.plist; PRODUCT_BUNDLE_IDENTIFIER = com.example.AutoCallHelper; PRODUCT_NAME = "$(TARGET_NAME)"; TARGETED_DEVICE_FAMILY = "1"; SWIFT_EMIT_LOC_STRINGS = YES; }; name = Debug; };
+		G10000000000000000000004 /* Release target */ = {isa = XCBuildConfiguration; buildSettings = {CODE_SIGN_STYLE = Automatic; GENERATE_INFOPLIST_FILE = NO; INFOPLIST_FILE = AutoCallHelper/Info.plist; PRODUCT_BUNDLE_IDENTIFIER = com.example.AutoCallHelper; PRODUCT_NAME = "$(TARGET_NAME)"; TARGETED_DEVICE_FAMILY = "1"; SWIFT_EMIT_LOC_STRINGS = YES; }; name = Release; };
+/* End XCBuildConfiguration section */
 
-          APP_PATH=$(find "$RUNNER_TEMP/DerivedData/Build/Products/Release-iphoneos" -maxdepth 1 -name "*.app" | head -n 1 || true)
-
-          if [ -z "$APP_PATH" ]; then
-            echo "Không tìm thấy file .app sau khi build."
-            exit 1
-          fi
-
-          mkdir -p "$RUNNER_TEMP/ipa_build/Payload"
-          cp -R "$APP_PATH" "$RUNNER_TEMP/ipa_build/Payload/"
-
-          IPA_OUTPUT="$RUNNER_TEMP/ipa_build/AutoCallHelper-unsigned.ipa"
-          (
-            cd "$RUNNER_TEMP/ipa_build"
-            zip -qry "$IPA_OUTPUT" Payload
-          )
-
-          echo "IPA_FILE=$IPA_OUTPUT" >> "$GITHUB_ENV"
-
-      - name: Upload unsigned .ipa to Artifacts
-        uses: actions/upload-artifact@v4
-        with:
-          name: AutoCallHelper-unsigned-ipa
-          path: ${{ env.IPA_FILE }}
-          if-no-files-found: error
+/* Begin XCConfigurationList section */
+		F10000000000000000000001 /* Build configuration list for PBXProject "AutoCallHelper" */ = {isa = XCConfigurationList; buildConfigurations = (G10000000000000000000001 /* Debug project */, G10000000000000000000002 /* Release project */,); defaultConfigurationIsVisible = 0; defaultConfigurationName = Release; };
+		F10000000000000000000002 /* Build configuration list for PBXNativeTarget "AutoCallHelper" */ = {isa = XCConfigurationList; buildConfigurations = (G10000000000000000000003 /* Debug target */, G10000000000000000000004 /* Release target */,); defaultConfigurationIsVisible = 0; defaultConfigurationName = Release; };
+/* End XCConfigurationList section */
+	};
+	rootObject = E10000000000000000000002 /* Project object */;
+}
